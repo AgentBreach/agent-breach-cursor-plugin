@@ -16,7 +16,12 @@ The plugin has two MCP servers:
 
 1. Run `node --version`. absec needs Node.js 20 or newer. If Node.js is
    missing or older, stop and point the user to https://nodejs.org.
-2. Call `list_rules` on the `absec` server. A rule list means it works.
+2. Call `list_rules` on the `absec` server. A rule list means it works. The
+   server is pinned to the open workspace folder (`ABSEC_WORKSPACE` set to
+   `${workspaceFolder}` in the plugin's `mcp.json`). If a review reports a
+   workspace that is not the open folder, the variable did not expand: tell
+   the user to add the `absec` server to the project's `.cursor/mcp.json`
+   with the same setting (see the README).
 3. Optional engines widen coverage. If a scan reports one as `not_assessed`,
    offer the install hint from the result, for example:
    - gitleaks (secrets): `brew install gitleaks`

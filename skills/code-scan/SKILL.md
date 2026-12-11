@@ -11,8 +11,10 @@ does not test a running app (that is the `test-app` skill).
 
 ## Workspace
 
-Pass the absolute path of the open workspace root as `workspace` on every
-absec call. Follow each tool's input schema for the other arguments.
+The `absec` server is pinned to the open workspace folder through
+`ABSEC_WORKSPACE`. Only review files inside that folder. If you pass
+`workspace`, use that same absolute root; never point it at another folder.
+Follow each tool's input schema for the other arguments.
 
 ## 1. Scan
 

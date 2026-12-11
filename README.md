@@ -77,15 +77,17 @@ The plugin's `mcp.json` declares two servers:
     },
     "absec": {
       "command": "npx",
-      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"]
+      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"],
+      "env": { "ABSEC_WORKSPACE": "${workspaceFolder}" }
     }
   }
 }
 ```
 
-The skills pass the workspace root to every absec call. To pin it at the
-server level instead, add the server to your project's `.cursor/mcp.json`,
-where workspace variables are supported:
+`ABSEC_WORKSPACE` pins local scans to the open workspace folder, so absec
+reads only files inside it. If your editor does not expand
+`${workspaceFolder}` in plugin configuration, add the same server to your
+project's `.cursor/mcp.json`, where workspace variables are documented:
 
 ```json
 {
@@ -131,8 +133,8 @@ Rules:
 | `apply_fix_preview` | Returns a diff preview; never writes files |
 | `list_rules` | Lists the rule catalog |
 
-Every absec tool accepts an optional `workspace` (absolute path of the
-workspace root).
+Every absec tool accepts an optional `workspace`; it must be the pinned
+workspace root.
 
 ### Agent Breach (hosted)
 
