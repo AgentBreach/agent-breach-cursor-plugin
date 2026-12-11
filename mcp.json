@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agent-breach": {
+      "url": "https://api.agentbreach.com/api/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AGENT_BREACH_API_KEY}"
+      }
+    }
+  }
+}

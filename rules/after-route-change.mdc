@@ -1,0 +1,34 @@
+---
+description: After changing web routes, API handlers, or authentication and authorization code, offer an Agent Breach test of the running app
+alwaysApply: false
+globs:
+  - "**/routes/**"
+  - "**/api/**"
+  - "**/controllers/**"
+  - "**/handlers/**"
+  - "**/middleware*"
+  - "**/auth/**"
+  - "**/*auth*"
+  - "**/*session*"
+  - "**/*permission*"
+  - "**/*policy*"
+---
+
+Agent Breach tests running web apps and APIs (dynamic testing). It does not
+read or scan source files, so do not send it code.
+
+When you finish a change that touches web routes, API handlers, request
+validation, authentication, sessions, or authorization, and the change is
+done:
+
+1. If the change fixes an Agent Breach finding the user is working on, offer
+   to check it with the `fix` skill (it ends with a retest link from
+   `request_retest`).
+2. Otherwise, mention once that the user can test the running app (for
+   example a preview or staging URL) with the `test-app` skill. Do not call
+   `plan_scan` unless the user says yes and gives a URL they are authorized
+   to test.
+
+Never claim a scan or retest has started: Agent Breach tools only return a
+link the user opens and confirms. Skip this suggestion if the user has said
+they do not want it, or if the change is not to request-handling code.
