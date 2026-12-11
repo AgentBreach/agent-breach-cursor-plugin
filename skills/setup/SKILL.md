@@ -1,17 +1,39 @@
 ---
 name: setup
-description: Connects the Agent Breach plugin to the user's Agent Breach account with an API key and checks that the MCP server answers. Use after installing the plugin, when an Agent Breach tool call fails with an authentication error or the server is unavailable, or when the user wants to switch accounts.
+description: Checks the local absec code scanner (Node.js 20 or newer, optional engines) and connects the Agent Breach plugin to the user's Agent Breach account with an API key, then verifies both MCP servers. Use after installing the plugin, when an Agent Breach tool call fails with an authentication error or the server is unavailable, or when the user wants to switch accounts.
 ---
 
 # Set up Agent Breach
 
-The plugin talks to the Agent Breach MCP server at
-`https://api.agentbreach.com/api/v1/mcp` with the user's API key, sent as
-`Authorization: Bearer <key>`. The key is read from the plugin variable
+The plugin has two MCP servers:
+
+- `absec`: local code scans, run with `npx -y @agentbreach/absec-mcp@0.2.0`.
+  No account needed; no code leaves the machine.
+- `agent-breach`: the hosted service that tests running apps and keeps the
+  findings. Needs an API key.
+
+## Local code scans (absec)
+
+1. Run `node --version`. absec needs Node.js 20 or newer. If Node.js is
+   missing or older, stop and point the user to https://nodejs.org.
+2. Call `list_rules` on the `absec` server. A rule list means it works.
+3. Optional engines widen coverage. If a scan reports one as `not_assessed`,
+   offer the install hint from the result, for example:
+   - gitleaks (secrets): `brew install gitleaks`
+   - osv-scanner (dependencies): `brew install osv-scanner`
+   - opengrep (static analysis): see https://github.com/opengrep/opengrep
+   Ask before installing anything; it changes the user's machine.
+4. If the server does not start, check that `npx` is on the editor's `PATH`
+   (version managers such as nvm may not be visible to the editor), then
+   reload the window.
+
+## Agent Breach account (running-app tests)
+
+The `agent-breach` server is at
+`https://api.agentbreach.com/api/v1/mcp` and authenticates with the user's API
+key, sent as `Authorization: Bearer <key>`. The key is read from the plugin variable
 `AGENT_BREACH_API_KEY`. Never ask the user to paste the key into the chat and
 never write it into a file in the repository.
-
-## Steps
 
 1. **Create an API key.** Ask the user to open
    https://agentbreach.com/dashboard/settings?tab=security, go to **API keys**,

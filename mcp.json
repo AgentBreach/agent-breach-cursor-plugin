@@ -5,6 +5,10 @@
       "headers": {
         "Authorization": "Bearer ${AGENT_BREACH_API_KEY}"
       }
+    },
+    "absec": {
+      "command": "npx",
+      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"]
     }
   }
 }

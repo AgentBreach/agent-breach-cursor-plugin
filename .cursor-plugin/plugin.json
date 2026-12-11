@@ -1,8 +1,8 @@
 {
   "name": "agent-breach",
   "displayName": "Agent Breach",
-  "version": "0.1.0",
-  "description": "Test your running web apps and APIs from your editor with Agent Breach: plan a scan, read findings with their recorded proof, get a fix kit and a regression test, and request a retest. Hosted in the EU.",
+  "version": "0.2.0",
+  "description": "Security in your editor with Agent Breach: review changed code locally with the open-source absec engine (secrets, dependencies, static analysis), then prove suspicions on your running web app or API, read findings with their recorded proof, get a fix kit and a regression test, and request a retest. Hosted in the EU.",
   "author": {
     "name": "Agent Breach",
     "email": "support@agentbreach.com"
@@ -11,16 +11,23 @@
   "repository": "https://github.com/AgentBreach/agent-breach-cursor-plugin",
   "license": "MIT",
   "logo": "assets/agent-breach-logo.svg",
-  "keywords": ["security", "dast", "api-security", "mcp", "appsec"],
+  "keywords": [
+    "security",
+    "dast",
+    "api-security",
+    "mcp",
+    "appsec",
+    "sast",
+    "secrets"
+  ],
   "variables": {
     "type": "object",
     "properties": {
       "AGENT_BREACH_API_KEY": {
         "type": "string",
         "title": "Agent Breach API key",
-        "description": "API key from Agent Breach: Settings > Security > API keys (starts with ab_). Sent as a Bearer token to the Agent Breach MCP server."
+        "description": "API key from Agent Breach: Settings > Security > API keys (starts with ab_). Sent as a Bearer token to the Agent Breach MCP server. Not needed for local code scans."
       }
-    },
-    "required": ["AGENT_BREACH_API_KEY"]
+    }
   }
 }

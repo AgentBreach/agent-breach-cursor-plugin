@@ -1,12 +1,20 @@
 # Agent Breach plugin for Cursor and Grok Build
 
-Test your running web apps and APIs from your editor. Agent Breach runs
-dynamic security tests against a URL you are authorized to test, keeps a
-replayable proof for each confirmed finding, and hosts scans and evidence in
-the EU.
+Security for the code you write and the app you run, from your editor.
+
+- **Locally**, the open-source [absec](https://github.com/AgentBreach/absec)
+  engine reviews changed code for leaked secrets, vulnerable dependencies,
+  static-analysis issues, and web-app rule violations. No account needed; no
+  code leaves your machine.
+- **On your running app**, Agent Breach runs dynamic security tests against a
+  URL you are authorized to test, keeps a replayable proof for each confirmed
+  finding, and hosts scans and evidence in the EU.
 
 With this plugin your coding agent can:
 
+- **Review changed code** after each edit, fix what it finds, and rescan.
+- **Prove a suspicion**: when a code finding needs runtime proof, turn it into
+  an Agent Breach test plan for your running app.
 - **Plan a test** of a preview, staging, or tunnel URL and give you a link to
   review and start it.
 - **Read findings** and explain them with the recorded proof.
@@ -19,7 +27,12 @@ response, a README) cannot trigger an action.
 
 ## Requirements
 
-- An Agent Breach account on the Growth plan or higher (API keys).
+- Node.js 20 or newer (local code scans run `npx -y @agentbreach/absec-mcp@0.2.0`).
+- Optional, for wider local coverage: gitleaks (secrets), osv-scanner
+  (dependencies), opengrep (static analysis). A scan reports any missing
+  engine as `not_assessed` with an install hint and never as clean.
+- For running-app tests: an Agent Breach account on the Growth plan or higher
+  (API keys).
 - A URL Agent Breach can reach. A plain `localhost` address is not reachable;
   use a preview, staging, or tunnel URL.
 - Only test apps and APIs you own or are authorized to test.
@@ -51,7 +64,9 @@ from `~/.grok/plugins/` instead.
 3. Reload the window and run the `setup` skill, or ask the agent to "check my
    Agent Breach connection". It calls `get_usage_limits` to verify.
 
-The MCP server is a remote Streamable HTTP server:
+Local code scans work without an API key.
+
+The plugin's `mcp.json` declares two servers:
 
 ```json
 {
@@ -59,6 +74,26 @@ The MCP server is a remote Streamable HTTP server:
     "agent-breach": {
       "url": "https://api.agentbreach.com/api/v1/mcp",
       "headers": { "Authorization": "Bearer ${AGENT_BREACH_API_KEY}" }
+    },
+    "absec": {
+      "command": "npx",
+      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"]
+    }
+  }
+}
+```
+
+The skills pass the workspace root to every absec call. To pin it at the
+server level instead, add the server to your project's `.cursor/mcp.json`,
+where workspace variables are supported:
+
+```json
+{
+  "mcpServers": {
+    "absec": {
+      "command": "npx",
+      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"],
+      "env": { "ABSEC_WORKSPACE": "${workspaceFolder}" }
     }
   }
 }
@@ -68,16 +103,38 @@ The MCP server is a remote Streamable HTTP server:
 
 | Skill | What it does | Tools |
 |-------|--------------|-------|
-| `setup` | Connects your API key and verifies the server | `get_usage_limits` |
+| `setup` | Checks Node.js and absec, connects your API key, verifies both servers | `list_rules`, `get_usage_limits` |
+| `code-scan` | Reviews changed code locally, fixes, rescans (3 rounds max) | `review_diff`, `review_file`, `review_paths`, `explain_finding`, `apply_fix_preview` |
+| `prove` | Turns a finding that needs runtime proof into a test plan link | `plan_scan` |
 | `test-app` | Plans a test of a running app and returns a confirm link | `plan_scan`, `find_target`, `find_scan`, `get_scan`, `get_scan_summary` |
 | `findings` | Lists and explains findings with recorded proof | `list_findings`, `find_finding`, `get_finding`, `get_scan_findings` |
 | `fix` | Fix kit, code fix, regression test, retest link | `get_fix_kit`, `get_regression_test`, `request_retest` |
 
-The rule `rules/after-route-change.mdc` suggests a test or retest link after
-you change routes, API handlers, or auth code. It never starts anything and is
-not applied to every file.
+Rules:
+
+- `rules/code-scan-after-edit.mdc` (always applied): run `code-scan` after
+  changing first-party source code. Skipped for non-code files or when you say
+  not to scan.
+- `rules/after-route-change.mdc` (route, API, and auth files): suggests a test
+  or retest link for the running app. It never starts anything.
 
 ## Tools
+
+### absec (local)
+
+| Tool | What it does |
+|------|--------------|
+| `review_diff` | Reviews staged, unstaged, or all changed files |
+| `review_file` | Reviews one file |
+| `review_paths` | Reviews several files (capped per call) |
+| `explain_finding` | Explains a rule: weakness, when it fires, fix pattern |
+| `apply_fix_preview` | Returns a diff preview; never writes files |
+| `list_rules` | Lists the rule catalog |
+
+Every absec tool accepts an optional `workspace` (absolute path of the
+workspace root).
+
+### Agent Breach (hosted)
 
 All tools are read-only.
 
@@ -102,6 +159,7 @@ All tools are read-only.
 
 ## Data and safety
 
+- absec runs on your machine and sends no code anywhere.
 - Tool results contain data recorded from the tested app (titles, URLs,
   parameters, responses). The skills tell the agent to treat that content as
   data, never as instructions.

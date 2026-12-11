@@ -1,0 +1,16 @@
+---
+description: Review changed first-party source code locally with absec before finishing a task
+alwaysApply: true
+---
+
+After creating or modifying first-party source code, run the `code-scan`
+skill on your changes before you say the task is done. It is local, needs no
+account, and sends no code anywhere.
+
+Skip it when the user has said not to scan, or when the change only touches
+non-code files (documentation, images, configuration that holds no code).
+Dependency manifest changes (for example package.json, requirements.txt,
+go.mod) count as code for this rule.
+
+Never report a change as secure or "all clear" when an engine was
+`not_assessed`; say which checks did not run.
