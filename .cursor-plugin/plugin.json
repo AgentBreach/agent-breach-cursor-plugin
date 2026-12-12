@@ -1,7 +1,7 @@
 {
   "name": "agent-breach",
   "displayName": "Agent Breach",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Security in your editor with Agent Breach: review changed code locally with the open-source absec engine (secrets, dependencies, static analysis), then prove suspicions on your running web app or API, read findings with their recorded proof, get a fix kit and a regression test, and request a retest. Hosted in the EU.",
   "author": {
     "name": "Agent Breach",
@@ -19,15 +19,5 @@
     "appsec",
     "sast",
     "secrets"
-  ],
-  "variables": {
-    "type": "object",
-    "properties": {
-      "AGENT_BREACH_API_KEY": {
-        "type": "string",
-        "title": "Agent Breach API key",
-        "description": "API key from Agent Breach: Settings > Security > API keys (starts with ab_). Sent as a Bearer token to the Agent Breach MCP server. Not needed for local code scans."
-      }
-    }
-  }
+  ]
 }

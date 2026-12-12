@@ -31,8 +31,8 @@ response, a README) cannot trigger an action.
 - Optional, for wider local coverage: gitleaks (secrets), osv-scanner
   (dependencies), opengrep (static analysis). A scan reports any missing
   engine as `not_assessed` with an install hint and never as clean.
-- For running-app tests: an Agent Breach account on the Growth plan or higher
-  (API keys).
+- For running-app tests: an Agent Breach account (you sign in from the editor;
+  the API-key fallback for CI needs the Growth plan or higher).
 - A URL Agent Breach can reach. A plain `localhost` address is not reachable;
   use a preview, staging, or tunnel URL.
 - Only test apps and APIs you own or are authorized to test.
@@ -55,16 +55,34 @@ from `~/.grok/plugins/` instead.
 
 ## Configure
 
-1. In Agent Breach, open **Settings > Security > API keys**
-   (https://agentbreach.com/dashboard/settings?tab=security) and create a key.
-   It starts with `ab_` and is shown once.
-2. Set the plugin variable `AGENT_BREACH_API_KEY` to that key in the plugin's
-   configuration (for team-managed plugins, an admin sets it in the dashboard
-   under Plugins). Do not commit the key.
-3. Reload the window and run the `setup` skill, or ask the agent to "check my
-   Agent Breach connection". It calls `get_usage_limits` to verify.
+1. Open the MCP settings (Settings, then MCP / Tools). The `agent-breach`
+   server shows a **Connect** (or "Needs login") button. Press it.
+2. Your browser opens Agent Breach. Sign in if needed, pick the workspace the
+   agent may read and press **Allow**. The editor stores the token; there is
+   no key to copy.
+3. Run the `setup` skill, or ask the agent to "check my Agent Breach
+   connection". It calls `get_usage_limits` to verify.
 
-Local code scans work without an API key.
+The connection is read-only, limited to the workspace you picked, and listed
+under **Settings > Security > Connected apps** in Agent Breach, where you can
+disconnect it at any time. Local code scans work without an account.
+
+**CI and headless runs** (no browser) use an API key instead (Growth plan or
+higher): create one under **Settings > Security > API keys**, export it as
+`AGENT_BREACH_API_KEY`, and add a separate server to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "agent-breach-ci": {
+      "url": "https://api.agentbreach.com/api/v1/mcp",
+      "headers": { "Authorization": "Bearer ${env:AGENT_BREACH_API_KEY}" }
+    }
+  }
+}
+```
+
+Do not commit the key.
 
 The plugin's `mcp.json` declares two servers:
 
@@ -72,8 +90,7 @@ The plugin's `mcp.json` declares two servers:
 {
   "mcpServers": {
     "agent-breach": {
-      "url": "https://api.agentbreach.com/api/v1/mcp",
-      "headers": { "Authorization": "Bearer ${AGENT_BREACH_API_KEY}" }
+      "url": "https://api.agentbreach.com/api/v1/mcp"
     },
     "absec": {
       "command": "npx",
@@ -105,7 +122,7 @@ project's `.cursor/mcp.json`, where workspace variables are documented:
 
 | Skill | What it does | Tools |
 |-------|--------------|-------|
-| `setup` | Checks Node.js and absec, connects your API key, verifies both servers | `list_rules`, `get_usage_limits` |
+| `setup` | Checks Node.js and absec, walks you through the one-click sign-in, verifies both servers | `list_rules`, `get_usage_limits` |
 | `code-scan` | Reviews changed code locally, fixes, rescans (3 rounds max) | `review_diff`, `review_file`, `review_paths`, `explain_finding`, `apply_fix_preview` |
 | `prove` | Turns a finding that needs runtime proof into a test plan link | `plan_scan` |
 | `test-app` | Plans a test of a running app and returns a confirm link | `plan_scan`, `find_target`, `find_scan`, `get_scan`, `get_scan_summary` |
