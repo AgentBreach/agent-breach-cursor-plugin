@@ -27,7 +27,7 @@ response, a README) cannot trigger an action.
 
 ## Requirements
 
-- Node.js 20 or newer (local code scans run `npx -y @agentbreach/absec-mcp@0.2.0`).
+- Node.js 20 or newer (local code scans run `npx -y @agentbreach/absec-mcp@0.2.1`).
 - Optional, for wider local coverage: gitleaks (secrets), osv-scanner
   (dependencies), opengrep (static analysis). A scan reports any missing
   engine as `not_assessed` with an install hint and never as clean.
@@ -94,7 +94,7 @@ The plugin's `mcp.json` declares two servers:
     },
     "absec": {
       "command": "npx",
-      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"],
+      "args": ["-y", "@agentbreach/absec-mcp@0.2.1"],
       "env": { "ABSEC_WORKSPACE": "${workspaceFolder}" }
     }
   }
@@ -111,7 +111,7 @@ project's `.cursor/mcp.json`, where workspace variables are documented:
   "mcpServers": {
     "absec": {
       "command": "npx",
-      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"],
+      "args": ["-y", "@agentbreach/absec-mcp@0.2.1"],
       "env": { "ABSEC_WORKSPACE": "${workspaceFolder}" }
     }
   }

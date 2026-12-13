@@ -1,7 +1,7 @@
 {
   "name": "agent-breach",
   "displayName": "Agent Breach",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Security in your editor with Agent Breach: review changed code locally with the open-source absec engine (secrets, dependencies, static analysis), then prove suspicions on your running web app or API, read findings with their recorded proof, get a fix kit and a regression test, and request a retest. Hosted in the EU.",
   "author": {
     "name": "Agent Breach",

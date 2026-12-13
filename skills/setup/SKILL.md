@@ -7,7 +7,7 @@ description: Checks the local absec code scanner (Node.js 20 or newer, optional 
 
 The plugin has two MCP servers:
 
-- `absec`: local code scans, run with `npx -y @agentbreach/absec-mcp@0.2.0`.
+- `absec`: local code scans, run with `npx -y @agentbreach/absec-mcp@0.2.1`.
   No account needed; no code leaves the machine.
 - `agent-breach`: the hosted service that tests running apps and keeps the
   findings. Needs a one-time sign-in from the editor.

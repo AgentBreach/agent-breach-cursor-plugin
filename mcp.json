@@ -7,7 +7,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@agentbreach/absec-mcp@0.2.0"
+        "@agentbreach/absec-mcp@0.2.1"
       ],
       "env": {
         "ABSEC_WORKSPACE": "${workspaceFolder}"
